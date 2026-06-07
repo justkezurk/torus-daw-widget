@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torus DAW Widget</title>
+    <style>
+        .torus-widget {
+            width: 360px;
+            height: 360px;
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            overflow: visible;
+            filter: drop-shadow(0 0 40px rgba(0, 255, 200, 0.7));
+            transition: filter 0.3s ease;
+        }
+        .torus-widget:hover {
+            transform: scale(1.12);
+            filter: drop-shadow(0 0 60px rgba(0, 255, 255, 0.95));
+        }
+        .torus-gif {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 50%;
+        }
+        .label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 22px;
+            text-shadow: 0 0 20px cyan, 0 0 40px magenta;
+            pointer-events: none;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            mix-blend-mode: screen;
+        }
+    </style>
+</head>
+<body style="margin:0; background:#000; display:flex; align-items:center; justify-content:center; height:100vh;">
+    <div class="torus-widget" id="widget">
+        <!-- Place torus-daw-loop.gif in the repo root -->
+        <img src="torus-daw-loop.gif" class="torus-gif" alt="DAW Torus" id="gif">
+        <div class="label" id="label">DAW</div>
+    </div>
+
+    <script>
+        const widget = document.getElementById('widget');
+        const gif = document.getElementById('gif');
+        let isClicked = false;
+
+        widget.addEventListener('click', () => {
+            if (isClicked) return;
+            isClicked = true;
+
+            let pulse = 0;
+            const pulseInt = setInterval(() => {
+                pulse += 0.25;
+                const scale = 1 + Math.sin(pulse) * 0.18;
+                widget.style.transform = `scale(${scale})`;
+                if (pulse > 5) {
+                    clearInterval(pulseInt);
+                    warpIn();
+                }
+            }, 40);
+        });
+
+        function warpIn() {
+            let scale = 1;
+            const warpInt = setInterval(() => {
+                scale *= 0.88;
+                widget.style.transform = `scale(${scale})`;
+                widget.style.opacity = scale;
+                if (scale < 0.08) {
+                    clearInterval(warpInt);
+                    // window.location.href = '/your-daw-page.html'; 
+                    setTimeout(() => {
+                        widget.style.transform = 'scale(1)';
+                        widget.style.opacity = '1';
+                        isClicked = false;
+                    }, 600);
+                }
+            }, 25);
+        }
+    </script>
+</body>
+</html>
